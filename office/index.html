@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김신입의 책상 · 퇴근 후 개인개발</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --wall:#e9e4da; --wall2:#ddd6c9; --sky:#a9d3f0; --desk:#b98b5e; --desk2:#8f6542; --floor:#6d5a4a;
+    --ink:#2b2622; --sub:#6b625a; --paper:#fffdf8; --accent:#2f6fed; --chip:#ffffffcc;
+    --shade:0; --glow:0;
+  }
+  body.night{
+    --wall:#2a2f45; --wall2:#232739; --sky:#141a33; --desk:#5b4636; --desk2:#3e3026; --floor:#1b1d29;
+    --ink:#ecebf3; --sub:#a4a6b8; --paper:#1f2335; --accent:#ffcf5a; --chip:#1f2335cc;
+    --glow:1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Pretendard,system-ui,-apple-system,sans-serif;background:var(--floor);color:var(--ink);
+       transition:background .6s,color .6s;overflow-x:hidden}
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  /* 상단 상태바 */
+  header{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:12px;
+         padding:10px 16px;background:var(--chip);backdrop-filter:blur(8px);font-size:14px;
+         border-bottom:1px solid #0001}
+  header .me{font-weight:700}
+  header .mode{padding:4px 10px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:13px}
+  body.night header .mode{color:#222}
+  header .spacer{flex:1}
+  header button,.btn{font:inherit;font-size:13px;border:1px solid #0002;background:var(--paper);color:var(--ink);
+         padding:6px 12px;border-radius:8px;cursor:pointer}
+  body.night header button,body.night .btn{border-color:#fff2}
+  header a{color:inherit}
+
+  /* 장면 */
+  main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 12px 24px}
+  .scene{width:min(1200px,100%);aspect-ratio:12/7;position:relative;border-radius:16px;overflow:hidden;
+         box-shadow:0 20px 60px #0004}
+  svg{width:100%;height:100%;display:block}
+  svg *{transition:fill .6s, opacity .6s}
+  .obj{cursor:pointer}
+  .obj:hover{filter:brightness(1.08) drop-shadow(0 0 6px #fff8)}
+  .day-only{opacity:1} .night-only{opacity:0}
+  body.night .day-only{opacity:0} body.night .night-only{opacity:1}
+  .hot circle.b{fill:var(--accent);stroke:#fff;stroke-width:3}
+  .hot text{fill:#fff;font-weight:800;font-size:17px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  body.night .hot text{fill:#222}
+  .hot circle.p{fill:none;stroke:var(--accent);stroke-width:2;animation:pulse 2s infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2);opacity:0}}
+  .steam path{animation:steam 3s infinite ease-in-out}
+  .steam path:nth-child(2){animation-delay:1s}
+  @keyframes steam{0%{opacity:0;transform:translateY(6px)}50%{opacity:.7}100%{opacity:0;transform:translateY(-10px)}}
+  .cursor{animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .caption{max-width:1200px;width:100%;margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--ink)}
+  .caption .say{flex:1;min-width:240px;background:var(--paper);padding:12px 16px;border-radius:12px;font-size:15px;line-height:1.5}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;width:min(1200px,100%);margin-top:10px}
+  .legend button{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+  .legend b{color:var(--accent);margin-right:4px}
+
+  /* 서랍 패널 */
+  .panel{position:fixed;z-index:30;top:0;right:0;height:100%;width:min(460px,100%);background:var(--paper);color:var(--ink);
+         transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:-10px 0 40px #0004;
+         display:flex;flex-direction:column}
+  .panel.open{transform:none}
+  .panel .head{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid #0001}
+  .panel .head .num{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+  body.night .panel .head .num{color:#222}
+  .panel .head h2{margin:0;font-size:19px;flex:1}
+  .panel .head .x{border:0;background:none;font-size:26px;color:var(--ink);cursor:pointer}
+  .panel .body{flex:1;padding:18px 20px 40px;overflow:auto;line-height:1.65;font-size:15px}
+  .panel .body h3{font-size:15px;margin:22px 0 8px;color:var(--sub)}
+  .panel .nav{display:flex;justify-content:space-between;padding:12px 20px;border-top:1px solid #0001}
+  .card{border:1px solid #0002;border-radius:12px;padding:12px 14px;margin:10px 0;display:block;color:inherit;text-decoration:none}
+  body.night .card{border-color:#fff2}
+  a.card:hover{border-color:var(--accent)}
+  .card .t{font-weight:700} .card .d{color:var(--sub);font-size:14px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#0000000d}
+  body.night .tag{background:#ffffff14}
+  .status{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-left:6px;background:#2f6fed22;color:#2f6fed}
+  body.night .status{background:#ffcf5a22;color:#ffcf5a}
+  .tl{list-style:none;padding:0;margin:0;border-left:2px solid #0002;margin-left:8px}
+  .tl li{position:relative;padding:0 0 14px 18px}
+  .tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--sub)}
+  .tl li.now::before{background:var(--accent);border-color:var(--accent)}
+  .tl .h{font-weight:700;font-variant-numeric:tabular-nums}
+  .todo label{display:flex;gap:8px;padding:5px 0}
+  .todo input{accent-color:var(--accent)}
+  .done{text-decoration:line-through;color:var(--sub)}
+  .gh-graph{width:100%;border-radius:8px;background:#fff;padding:6px}
+  .dim{position:fixed;inset:0;background:#0005;z-index:25;opacity:0;pointer-events:none;transition:opacity .3s}
+  .dim.on{opacity:1;pointer-events:auto}
+  footer{font-size:12px;color:var(--sub);margin-top:16px;text-align:center}
+  body:not(.night) footer{color:#e9e4dacc}
+  @media (max-width:640px){
+    header{font-size:12px;gap:8px;flex-wrap:wrap}
+    .panel{top:auto;bottom:0;height:78%;width:100%;transform:translateY(105%);border-radius:16px 16px 0 0}
+    .panel.open{transform:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="me" id="hdName"></span>
+  <span class="mode" id="hdMode"></span>
+  <span class="spacer"></span>
+  <span class="mono" id="hdClock">--:-- KST</span>
+  <button id="btnToggle" title="낮/밤 전환">🌗 출근/퇴근 바꾸기</button>
+</header>
+
+<main>
+  <div class="scene">
+  <svg viewBox="0 0 1200 700" role="img" aria-label="퇴근 후 개인개발 중인 책상">
+    <defs>
+      <radialGradient id="lampLight" cx="50%" cy="0%" r="100%">
+        <stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="screenGlow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7fb2ff" stop-opacity=".25"/>
+        <stop offset="1" stop-color="#7fb2ff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- 벽 -->
+    <rect width="1200" height="470" fill="var(--wall)"/>
+    <rect y="440" width="1200" height="30" fill="var(--wall2)"/>
+
+    <!-- 창문 -->
+    <g>
+      <rect x="70" y="50" width="320" height="240" rx="6" fill="#fff" opacity=".9"/>
+      <rect x="82" y="62" width="296" height="216" fill="var(--sky)"/>
+      <g class="day-only">
+        <circle cx="330" cy="105" r="24" fill="#ffe27a"/>
+        <ellipse cx="160" cy="110" rx="40" ry="14" fill="#fff" opacity=".9"/>
+        <ellipse cx="190" cy="100" rx="28" ry="14" fill="#fff" opacity=".9"/>
+      </g>
+      <g class="night-only">
+        <circle cx="330" cy="105" r="20" fill="#f4f1d0"/>
+        <circle cx="338" cy="99" r="18" fill="var(--sky)"/>
+        <circle cx="130" cy="90" r="1.6" fill="#fff"/><circle cx="210" cy="120" r="1.4" fill="#fff"/>
+        <circle cx="270" cy="80" r="1.8" fill="#fff"/><circle cx="110" cy="140" r="1.2" fill="#fff"/>
+      </g>
+      <!-- 빌딩 -->
+      <g fill="#5d6b82" class="bld">
+        <rect x="82" y="190" width="50" height="88"/><rect x="138" y="160" width="44" height="118"/>
+        <rect x="188" y="205" width="60" height="73"/><rect x="254" y="175" width="40" height="103"/>
+        <rect x="300" y="200" width="78" height="78"/>
+      </g>
+      <g class="night-only" fill="#ffd66b">
+        <rect x="92" y="200" width="8" height="8"/><rect x="112" y="222" width="8" height="8"/>
+        <rect x="148" y="172" width="8" height="8"/><rect x="164" y="210" width="8" height="8"/>
+        <rect x="200" y="220" width="8" height="8"/><rect x="262" y="190" width="8" height="8"/>
+        <rect x="276" y="240" width="8" height="8"/><rect x="316" y="214" width="8" height="8"/>
+        <rect x="350" y="236" width="8" height="8"/><rect x="148" y="240" width="8" height="8"/>
+      </g>
+      <rect x="228" y="62" width="6" height="216" fill="#fff" opacity=".9"/>
+      <rect x="82" y="168" width="296" height="6" fill="#fff" opacity=".9"/>
+    </g>
+
+    <!-- 벽시계 -->
+    <g>
+      <circle cx="490" cy="110" r="42" fill="#fff" stroke="#3a3330" stroke-width="5"/>
+      <g stroke="#3a3330" stroke-linecap="round">
+        <line id="hHand" x1="490" y1="110" x2="490" y2="86" stroke-width="5"/>
+        <line id="mHand" x1="490" y1="110" x2="490" y2="76" stroke-width="3"/>
+      </g>
+      <circle cx="490" cy="110" r="4" fill="#e2553b"/>
+    </g>
+
+    <!-- 코르크보드 + 포스트잇 (4) -->
+    <g class="obj" data-id="roadmap">
+      <rect x="880" y="60" width="260" height="190" rx="6" fill="#c69c6d" stroke="#8a6a46" stroke-width="8"/>
+      <g transform="rotate(-4 940 120)"><rect x="905" y="85" width="72" height="66" fill="#ffe873"/>
+        <text x="941" y="112" font-size="11" text-anchor="middle" fill="#5a4a00" font-weight="700">사이드</text>
+        <text x="941" y="128" font-size="11" text-anchor="middle" fill="#5a4a00" font-weight="700">배포하기!</text></g>
+      <g transform="rotate(5 1030 120)"><rect x="995" y="82" width="72" height="66" fill="#9fe3b7"/>
+        <text x="1031" y="110" font-size="11" text-anchor="middle" fill="#14522b" font-weight="700">TIL</text>
+        <text x="1031" y="126" font-size="11" text-anchor="middle" fill="#14522b" font-weight="700">매일 1개</text></g>
+      <g transform="rotate(-2 1090 190)"><rect x="1050" y="160" width="72" height="66" fill="#ffb3c7"/>
+        <text x="1086" y="190" font-size="11" text-anchor="middle" fill="#6b1530" font-weight="700">정처기</text>
+        <text x="1086" y="206" font-size="11" text-anchor="middle" fill="#6b1530" font-weight="700">D-30</text></g>
+      <g transform="rotate(3 950 195)"><rect x="915" y="165" width="80" height="60" fill="#fff"/>
+        <line x1="925" y1="182" x2="985" y2="182" stroke="#bbb"/><line x1="925" y1="196" x2="975" y2="196" stroke="#bbb"/>
+        <line x1="925" y1="210" x2="980" y2="210" stroke="#bbb"/></g>
+      <circle cx="941" cy="88" r="4" fill="#e2553b"/><circle cx="1031" cy="86" r="4" fill="#2f6fed"/>
+      <circle cx="1086" cy="163" r="4" fill="#2ca55a"/>
+    </g>
+
+    <!-- 스탠드 조명 -->
+    <g>
+      <polygon class="night-only" points="95,205 15,470 330,470 175,205" fill="url(#lampLight)"/>
+      <ellipse cx="60" cy="462" rx="40" ry="8" fill="#333"/>
+      <line x1="60" y1="460" x2="95" y2="300" stroke="#333" stroke-width="7"/>
+      <line x1="95" y1="300" x2="135" y2="215" stroke="#333" stroke-width="7"/>
+      <path d="M100 200 L170 195 L160 230 L115 232 Z" fill="#333"/>
+      <ellipse class="night-only" cx="138" cy="230" rx="22" ry="4" fill="#fff6cf"/>
+    </g>
+
+    <!-- 책상 -->
+    <rect y="455" width="1200" height="42" fill="var(--desk)"/>
+    <rect y="497" width="1200" height="16" fill="var(--desk2)"/>
+    <rect y="513" width="1200" height="187" fill="var(--floor)"/>
+    <rect x="60" y="513" width="26" height="187" fill="var(--desk2)"/>
+    <rect x="1114" y="513" width="26" height="187" fill="var(--desk2)"/>
+
+    <!-- 다이어리/노트 (5) -->
+    <g class="obj" data-id="til">
+      <rect x="150" y="425" width="120" height="16" rx="2" fill="#4a6fa5"/>
+      <rect x="156" y="409" width="110" height="16" rx="2" fill="#d36b4f"/>
+      <rect x="146" y="441" width="132" height="16" rx="2" fill="#2f2f2f"/>
+      <text x="211" y="453" font-size="10" fill="#fff" text-anchor="middle" class="mono">TIL.md</text>
+      <text x="211" y="421" font-size="9" fill="#fff" text-anchor="middle">CLEAN CODE</text>
+      <text x="211" y="437" font-size="9" fill="#fff" text-anchor="middle">HTTP 완벽 가이드</text>
+    </g>
+
+    <!-- 머그컵 (6) -->
+    <g class="obj" data-id="coffee">
+      <g class="steam" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7">
+        <path d="M325 380 q-8 -12 0 -24 q8 -12 0 -24"/>
+        <path d="M343 380 q-8 -12 0 -24 q8 -12 0 -24"/>
+      </g>
+      <rect x="310" y="390" width="52" height="66" rx="8" fill="#fff" stroke="#ccc"/>
+      <path d="M362 405 q22 0 22 18 q0 18 -22 18" fill="none" stroke="#fff" stroke-width="8"/>
+      <text x="336" y="428" font-size="12" text-anchor="middle" fill="#2f6fed" font-weight="800">git</text>
+      <text x="336" y="443" font-size="9" text-anchor="middle" fill="#2f6fed">push -f ✗</text>
+    </g>
+
+    <!-- 컵라면 (밤에만) -->
+    <g class="night-only">
+      <path d="M392 420 L446 420 L440 458 L398 458 Z" fill="#f2f2f2" stroke="#ccc"/>
+      <rect x="390" y="414" width="58" height="9" rx="2" fill="#e2553b"/>
+      <text x="419" y="445" font-size="10" text-anchor="middle" fill="#e2553b" font-weight="800">야식</text>
+      <line x1="430" y1="420" x2="456" y2="380" stroke="#c9a46b" stroke-width="3"/>
+      <line x1="436" y1="420" x2="464" y2="384" stroke="#c9a46b" stroke-width="3"/>
+    </g>
+
+    <!-- 회사 모니터 (3) -->
+    <g class="obj" data-id="routine">
+      <rect x="575" y="410" width="22" height="42" fill="#444"/>
+      <ellipse cx="586" cy="456" rx="60" ry="8" fill="#333"/>
+      <rect x="440" y="215" width="292" height="200" rx="10" fill="#2a2a2e"/>
+      <rect x="452" y="227" width="268" height="168" fill="#f5f7fb"/>
+      <!-- 낮: 엑셀/메신저 -->
+      <g class="day-only">
+        <rect x="452" y="227" width="268" height="18" fill="#1f7244"/>
+        <text x="460" y="240" font-size="10" fill="#fff">업무보고_최종_진짜최종(3).xlsx</text>
+        <g stroke="#d8dde6">
+          <line x1="452" y1="262" x2="720" y2="262"/><line x1="452" y1="279" x2="720" y2="279"/>
+          <line x1="452" y1="296" x2="720" y2="296"/><line x1="452" y1="313" x2="720" y2="313"/>
+          <line x1="452" y1="330" x2="720" y2="330"/><line x1="452" y1="347" x2="720" y2="347"/>
+          <line x1="520" y1="245" x2="520" y2="395"/><line x1="590" y1="245" x2="590" y2="395"/>
+          <line x1="660" y1="245" x2="660" y2="395"/>
+        </g>
+        <rect x="590" y="330" width="130" height="58" rx="6" fill="#fff" stroke="#c9cfdb"/>
+        <text x="600" y="348" font-size="10" fill="#333" font-weight="700">💬 팀장님</text>
+        <text x="600" y="366" font-size="10" fill="#555">ㅇㅇ씨 이거 오늘까지</text>
+        <text x="600" y="380" font-size="10" fill="#555">가능할까요~?</text>
+      </g>
+      <!-- 밤: 잠금화면 -->
+      <g class="night-only">
+        <rect x="452" y="227" width="268" height="168" fill="#0e1222"/>
+        <text x="586" y="300" font-size="26" text-anchor="middle" fill="#56607d" class="mono">🔒</text>
+        <text x="586" y="330" font-size="12" text-anchor="middle" fill="#56607d">회사 PC 퇴근함</text>
+      </g>
+      <!-- 사원증 (2) -->
+    </g>
+    <g class="obj" data-id="about">
+      <path d="M716 222 L742 300" stroke="#2f6fed" stroke-width="4" fill="none"/>
+      <path d="M730 222 L752 300" stroke="#2f6fed" stroke-width="4" fill="none"/>
+      <rect x="718" y="296" width="62" height="86" rx="6" fill="#fff" stroke="#bbb"/>
+      <rect x="718" y="296" width="62" height="16" rx="6" fill="#2f6fed"/>
+      <circle cx="749" cy="333" r="13" fill="#ffd8b5"/>
+      <path d="M736 330 q13 -18 26 0" fill="#3a2a20"/>
+      <text x="749" y="360" font-size="9" text-anchor="middle" fill="#222" font-weight="700" id="badgeName">김신입</text>
+      <text x="749" y="373" font-size="7" text-anchor="middle" fill="#777">사원 · 1년차</text>
+    </g>
+
+    <!-- 모니터 빛 (밤) -->
+    <rect class="night-only" x="770" y="300" width="260" height="160" fill="url(#screenGlow)"/>
+
+    <!-- 개인 노트북 (1) -->
+    <g class="obj" data-id="projects">
+      <!-- 열린 노트북 (밤) -->
+      <g class="night-only">
+        <rect x="805" y="300" width="210" height="140" rx="8" fill="#22252d"/>
+        <rect x="815" y="310" width="190" height="120" fill="#11141c"/>
+        <g class="mono" font-size="9">
+          <text x="822" y="326" fill="#7f8aa3">~/side-project (main)</text>
+          <text x="822" y="342" fill="#c792ea">const</text><text x="852" y="342" fill="#82aaff">dream</text><text x="882" y="342" fill="#ddd">= await</text>
+          <text x="822" y="356" fill="#ddd">  ship(</text><text x="853" y="356" fill="#c3e88d">'my-app'</text><text x="896" y="356" fill="#ddd">);</text>
+          <text x="822" y="372" fill="#7f8aa3">// TODO: 내일 출근해야 함</text>
+          <text x="822" y="390" fill="#c3e88d">$ git commit -m "feat: ..."</text>
+          <text x="822" y="406" fill="#ddd">$ git push</text><rect class="cursor" x="878" y="399" width="6" height="10" fill="#ddd"/>
+        </g>
+        <rect x="895" y="432" width="30" height="3" fill="#555"/>
+        <path d="M790 440 L1030 440 L1050 458 L770 458 Z" fill="#b9bdc7"/>
+        <rect x="770" y="456" width="280" height="4" fill="#8e929b"/>
+      </g>
+      <!-- 닫힌 노트북 (낮) -->
+      <g class="day-only">
+        <path d="M790 440 L1030 440 L1050 456 L770 456 Z" fill="#b9bdc7"/>
+        <rect x="770" y="452" width="280" height="6" fill="#8e929b"/>
+        <text x="910" y="451" font-size="9" text-anchor="middle" fill="#666">개인 노트북 · 퇴근 후 오픈</text>
+        <g transform="translate(940 418) rotate(-6)">
+          <rect width="64" height="22" fill="#ffe873"/>
+          <text x="32" y="15" font-size="9" text-anchor="middle" fill="#5a4a00" font-weight="700">18:00 이후!</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- 휴대폰 (7) -->
+    <g class="obj" data-id="contact">
+      <rect x="1070" y="372" width="46" height="84" rx="8" fill="#1d1d1f" transform="rotate(8 1093 414)"/>
+      <rect x="1075" y="380" width="36" height="66" rx="4" fill="#3d7bff" transform="rotate(8 1093 414)"/>
+      <circle cx="1110" cy="378" r="8" fill="#e2553b"/>
+      <text x="1110" y="381" font-size="10" fill="#fff" text-anchor="middle" font-weight="800">1</text>
+    </g>
+
+    <!-- 번호 핫스팟 -->
+    <g id="hots"></g>
+  </svg>
+  </div>
+
+  <div class="caption">
+    <div class="say" id="say"></div>
+    <button class="btn" id="btnTour">투어 시작 →</button>
+  </div>
+  <div class="legend" id="legend"></div>
+  <footer>숫자가 붙은 물건을 클릭하세요 · 키보드 1–7, Esc · 시간(KST)에 따라 책상이 출근/퇴근 모드로 바뀝니다</footer>
+</main>
+
+<div class="dim" id="dim"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="head"><span class="num" id="pNum">1</span><h2 id="pTitle"></h2><button class="x" id="pClose" aria-label="닫기">×</button></div>
+  <div class="body" id="pBody"></div>
+  <div class="nav"><button class="btn" id="pPrev">← 이전</button><button class="btn" id="pNext">다음 →</button></div>
+</aside>
+
+<script>
+/* ===================== 여기만 고치면 됩니다 ===================== */
+const CONFIG = {
+  name: "김신입",
+  role: "백엔드 개발자 · 1년차",
+  company: "○○회사 (평일 09:00–18:00)",
+  github: "woo12341234",          // GitHub 아이디: 최근 레포/잔디가 자동으로 뜹니다
+  email: "you@example.com",
+  blog: "https://your-blog.example.com",
+  workStart: 9, workEnd: 18,           // 이 시간 사이(평일)는 '근무 중' 모드
+  intro: "낮에는 회사에서 일하고, 퇴근 후엔 노트북을 열어 만들고 싶은 걸 만듭니다. 대단한 건 아니어도 매일 조금씩 커밋하는 게 목표예요.",
+  stack: {
+    "회사에서 쓰는 것": ["Java", "Spring Boot", "MySQL", "Jira"],
+    "퇴근 후 공부 중": ["TypeScript", "Next.js", "Docker", "AWS"],
+  },
+  projects: [
+    { title: "강호난세", desc: "퇴근 후 붙잡고 있는 무협 서바이벌 게임. 웹 + Android/iOS 빌드까지 자동화", tags:["JavaScript","Canvas","GitHub Actions"], status:"개발 중", link:"../ganghonanse/" },
+    { title: "물 섭취량 트래커", desc: "설치 없이 브라우저에서 쓰는 물 마시기 기록 앱. 원형 그래프 + 최근 7일 통계", tags:["HTML","CSS","localStorage"], status:"배포 완료", link:"../water-tracker/" },
+    { title: "digimon-survivors", desc: "서바이버류 게임 실험작", tags:["JavaScript"], status:"실험 중", link:"../digimon-survivors/" },
+  ],
+  til: [
+    { date:"2026-12-09", title:"N+1 문제, 회사 코드에서 직접 만나다", link:"#" },
+    { date:"2026-12-03", title:"Docker 컨테이너가 자꾸 죽는 이유 (OOM)", link:"#" },
+    { date:"2026-11-27", title:"신입 첫 코드리뷰에서 배운 5가지", link:"#" },
+  ],
+  roadmap: [
+    { text:"사이드 프로젝트 1개 실제 배포", done:true },
+    { text:"TIL 30일 연속 작성", done:false },
+    { text:"정보처리기사 실기 합격", done:false },
+    { text:"오픈소스에 PR 1개 보내기", done:false },
+    { text:"AWS SAA 자격증", done:false },
+  ],
+  coffee: {
+    count: 412,
+    facts: ["출근 후 첫 커피 전까지는 말 걸지 말아 주세요", "최애 단축키: Ctrl+Shift+F", "가장 무서운 말: '혹시 잠깐 시간 되세요?'"],
+  },
+};
+/* ============================================================= */
+
+const SECTIONS = [
+  { id:"projects", title:"개인 노트북 · 사이드 프로젝트", x:910, y:292 },
+  { id:"about",    title:"사원증 · 자기소개",            x:790, y:300 },
+  { id:"routine",  title:"회사 모니터 · 하루 루틴",        x:452, y:212 },
+  { id:"roadmap",  title:"포스트잇 · 올해 목표",          x:880, y:62 },
+  { id:"til",      title:"책 더미 · TIL / 블로그",        x:150, y:400 },
+  { id:"coffee",   title:"머그컵 · TMI",                 x:310, y:385 },
+  { id:"contact",  title:"휴대폰 · 연락하기",             x:1068, y:368 },
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let manual = null; // null=자동, true/false=수동 밤모드
+
+function kstNow(){ const d=new Date(); return new Date(d.getTime()+(d.getTimezoneOffset()+540)*60000); }
+function isWorkTime(k){ const h=k.getHours()+k.getMinutes()/60, wd=k.getDay(); return wd>0&&wd<6&&h>=CONFIG.workStart&&h<CONFIG.workEnd; }
+function isNight(){ return manual!==null ? manual : !isWorkTime(kstNow()); }
+
+function render(){
+  const k=kstNow(), night=isNight();
+  document.body.classList.toggle("night", night);
+  const hh=String(k.getHours()).padStart(2,"0"), mm=String(k.getMinutes()).padStart(2,"0");
+  $("#hdClock").textContent=`${hh}:${mm} KST`;
+  $("#hdMode").textContent = night ? "🌙 퇴근 후 · 개인개발 모드" : "☀️ 근무 중 · 회사 일 하는 중";
+  // 벽시계
+  const ha=((k.getHours()%12)+k.getMinutes()/60)*30*Math.PI/180, ma=k.getMinutes()*6*Math.PI/180;
+  $("#hHand").setAttribute("x2",490+24*Math.sin(ha)); $("#hHand").setAttribute("y2",110-24*Math.cos(ha));
+  $("#mHand").setAttribute("x2",490+34*Math.sin(ma)); $("#mHand").setAttribute("y2",110-34*Math.cos(ma));
+  let msg;
+  if(night){
+    const h=k.getHours();
+    const wd=k.getDay()>0&&k.getDay()<6;
+    const since = manual!==null&&isWorkTime(k) ? "(잠깐 퇴근 후로 시간여행 중)" : !wd ? "오늘은 쉬는 날, 하루 종일 내 프로젝트." : h>=CONFIG.workEnd ? `퇴근한 지 ${h-CONFIG.workEnd}시간 ${k.getMinutes()}분.` : h<6 ? "새벽까지… 내일 출근해야 하는데." : "출근 전 아침 한 시간, 짧게 코딩 중.";
+    msg = `${since} 회사 PC는 잠그고 개인 노트북을 열었습니다. 오늘 목표는 커밋 1개 이상! <b>1번 노트북</b>부터 구경해 보세요.`;
+  } else {
+    msg = `지금은 회사에서 일하는 중이라 개인 노트북은 닫혀 있어요. 그래도 물건을 눌러 구경할 수 있습니다. 위의 <b>🌗 버튼</b>으로 퇴근 후 책상도 볼 수 있어요.`;
+  }
+  $("#say").innerHTML=msg;
+  const hp=document.querySelector('.hot[data-id="projects"]'); if(hp) hp.setAttribute("transform", night?"":"translate(0 120)");
+}
+
+function buildHotspots(){
+  const g=$("#hots"), ns="http://www.w3.org/2000/svg";
+  SECTIONS.forEach((s,i)=>{
+    const hot=document.createElementNS(ns,"g"); hot.setAttribute("class","hot obj"); hot.dataset.id=s.id;
+    hot.innerHTML=`<circle class="p" cx="${s.x}" cy="${s.y}" r="15"/><circle class="b" cx="${s.x}" cy="${s.y}" r="15"/><text x="${s.x}" y="${s.y}">${i+1}</text>`;
+    g.appendChild(hot);
+    const b=document.createElement("button"); b.innerHTML=`<b>${i+1}</b>${s.title.split(" · ")[1]}`; b.onclick=()=>open(s.id);
+    $("#legend").appendChild(b);
+  });
+  document.querySelectorAll(".obj[data-id]").forEach(el=>el.addEventListener("click",()=>open(el.dataset.id)));
+}
+
+const BUILD = {
+  projects(){
+    const cards=CONFIG.projects.map(p=>`<a class="card" href="${esc(p.link)}" target="_blank" rel="noopener">
+      <div class="t">${esc(p.title)}<span class="status">${esc(p.status)}</span></div><div class="d">${esc(p.desc)}</div>
+      <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></a>`).join("");
+    return `<p>퇴근 후에만 열리는 노트북. 회사 일과는 별개로 만들고 싶은 걸 만듭니다.</p>${cards}
+      <h3>GitHub 잔디</h3><img class="gh-graph" alt="GitHub contributions" src="https://ghchart.rshah.org/2f6fed/${esc(CONFIG.github)}" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'GitHub 아이디를 설정하면 잔디가 보여요.'}))">
+      <h3>최근 push한 레포</h3><div id="ghRepos" class="d">불러오는 중…</div>`;
+  },
+  about(){
+    const st=Object.entries(CONFIG.stack).map(([k,v])=>`<h3>${esc(k)}</h3><div class="tags">${v.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`).join("");
+    return `<p style="font-size:20px;font-weight:800;margin:0">${esc(CONFIG.name)}</p>
+      <p style="margin:2px 0 12px;color:var(--sub)">${esc(CONFIG.role)} · ${esc(CONFIG.company)}</p>
+      <p>${esc(CONFIG.intro)}</p>${st}`;
+  },
+  routine(){
+    const k=kstNow(), h=k.getHours()+k.getMinutes()/60;
+    const rows=[[7.5,"07:30","기상, 출근길 지하철에서 기술 블로그 하나"],[9,"09:00","출근 · 스탠드업, 커피"],[12,"12:00","점심 (메뉴 룰렛 돌리기)"],
+      [13,"13:00","오후 업무 · 회의, 코드리뷰"],[18,"18:00","퇴근 🎉"],[19.5,"19:30","저녁 먹고 개인 노트북 ON"],[20,"20:00","사이드 프로젝트 / 공부"],[23,"23:00","TIL 정리하고 커밋, 취침"]];
+    let cur=0; rows.forEach((r,i)=>{ if(h>=r[0]) cur=i; });
+    return `<p>회사 일과 개인개발, 둘 다 놓치지 않으려는 평일 루틴입니다.</p><ul class="tl">${rows.map((r,i)=>`<li class="${i===cur?"now":""}"><span class="h mono">${r[1]}</span> ${r[2]}${i===cur?" <b>← 지금</b>":""}</li>`).join("")}</ul>`;
+  },
+  roadmap(){
+    const n=CONFIG.roadmap.filter(r=>r.done).length;
+    return `<p>코르크보드에 붙여둔 올해 목표. (${n}/${CONFIG.roadmap.length} 달성)</p><div class="todo">${CONFIG.roadmap.map(r=>`<label><input type="checkbox" ${r.done?"checked":""} disabled><span class="${r.done?"done":""}">${esc(r.text)}</span></label>`).join("")}</div>`;
+  },
+  til(){
+    return `<p>회사에서 부딪힌 문제, 퇴근 후 공부한 것을 기록합니다.</p>${CONFIG.til.map(t=>`<a class="card" href="${esc(t.link)}" target="_blank" rel="noopener"><div class="d mono">${esc(t.date)}</div><div class="t">${esc(t.title)}</div></a>`).join("")}
+      <p><a href="${esc(CONFIG.blog)}" target="_blank" rel="noopener">블로그 전체 보기 →</a></p>`;
+  },
+  coffee(){
+    return `<p style="font-size:28px;font-weight:800;margin:0">☕ ${CONFIG.coffee.count.toLocaleString()}잔</p><p style="color:var(--sub);margin-top:0">입사 후 마신 커피 (대략)</p>
+      <ul>${CONFIG.coffee.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`;
+  },
+  contact(){
+    return `<p>사이드 프로젝트 같이 하실 분, 커피챗, 피드백 모두 환영합니다. 근무시간엔 답장이 늦을 수 있어요 🙏</p>
+      <a class="card" href="mailto:${esc(CONFIG.email)}"><div class="t">✉️ Email</div><div class="d">${esc(CONFIG.email)}</div></a>
+      <a class="card" href="https://github.com/${esc(CONFIG.github)}" target="_blank" rel="noopener"><div class="t">🐙 GitHub</div><div class="d">github.com/${esc(CONFIG.github)}</div></a>
+      <a class="card" href="${esc(CONFIG.blog)}" target="_blank" rel="noopener"><div class="t">📝 Blog</div><div class="d">${esc(CONFIG.blog)}</div></a>`;
+  },
+};
+
+let curIdx=-1;
+function open(id){
+  curIdx=SECTIONS.findIndex(s=>s.id===id); const s=SECTIONS[curIdx];
+  $("#pNum").textContent=curIdx+1; $("#pTitle").textContent=s.title; $("#pBody").innerHTML=BUILD[id]();
+  $("#panel").classList.add("open"); $("#panel").setAttribute("aria-hidden","false"); $("#dim").classList.add("on");
+  if(id==="projects") loadRepos();
+}
+function close(){ $("#panel").classList.remove("open"); $("#panel").setAttribute("aria-hidden","true"); $("#dim").classList.remove("on"); curIdx=-1; }
+function step(d){ open(SECTIONS[(curIdx+d+SECTIONS.length)%SECTIONS.length].id); }
+
+let repoCache=null;
+async function loadRepos(){
+  const box=()=>$("#ghRepos");
+  try{
+    if(!repoCache){
+      const r=await fetch(`https://api.github.com/users/${encodeURIComponent(CONFIG.github)}/repos?sort=pushed&per_page=5`);
+      if(!r.ok) throw 0; repoCache=await r.json();
+    }
+    if(box()) box().innerHTML = repoCache.length ? repoCache.map(r=>`<a class="card" href="${esc(r.html_url)}" target="_blank" rel="noopener"><div class="t">${esc(r.name)}</div><div class="d">${esc(r.description||"")}</div><div class="tags">${r.language?`<span class="tag">${esc(r.language)}</span>`:""}<span class="tag">⭐ ${r.stargazers_count}</span><span class="tag">${esc(r.pushed_at.slice(0,10))}</span></div></a>`).join("") : "아직 공개 레포가 없어요.";
+  }catch(e){ if(box()) box().textContent="GitHub 아이디를 CONFIG에 설정하면 최근 레포가 자동으로 표시됩니다."; }
+}
+
+$("#pClose").onclick=close; $("#dim").onclick=close; $("#pPrev").onclick=()=>step(-1); $("#pNext").onclick=()=>step(1);
+$("#btnTour").onclick=()=>open(SECTIONS[0].id);
+$("#btnToggle").onclick=()=>{ manual=!isNight(); render(); };
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") close();
+  else if(/^[1-7]$/.test(e.key)) open(SECTIONS[+e.key-1].id);
+  else if(curIdx>=0&&e.key==="ArrowRight") step(1);
+  else if(curIdx>=0&&e.key==="ArrowLeft") step(-1);
+});
+$("#hdName").textContent=`${CONFIG.name}의 책상`; $("#badgeName").textContent=CONFIG.name;
+document.title=`${CONFIG.name}의 책상 · 퇴근 후 개인개발`;
+buildHotspots(); render(); setInterval(render,30000);
+</script>
+</body>
+</html>
