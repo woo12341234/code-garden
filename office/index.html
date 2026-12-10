@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>김신입의 책상 · 퇴근 후 개인개발</title>
+<title>장현우의 책상 · 퇴근 후 개인개발</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
@@ -277,7 +277,7 @@
       <rect x="718" y="296" width="62" height="16" rx="6" fill="#2f6fed"/>
       <circle cx="749" cy="333" r="13" fill="#ffd8b5"/>
       <path d="M736 330 q13 -18 26 0" fill="#3a2a20"/>
-      <text x="749" y="360" font-size="9" text-anchor="middle" fill="#222" font-weight="700" id="badgeName">김신입</text>
+      <text x="749" y="360" font-size="9" text-anchor="middle" fill="#222" font-weight="700" id="badgeName">장현우</text>
       <text x="749" y="373" font-size="7" text-anchor="middle" fill="#777">사원 · 1년차</text>
     </g>
 
@@ -345,7 +345,8 @@
 <script>
 /* ===================== 여기만 고치면 됩니다 ===================== */
 const CONFIG = {
-  name: "김신입",
+  name: "장현우",
+  nameEn: "Hyunwoo Jang",
   role: "백엔드 개발자 · 1년차",
   company: "○○회사 (평일 09:00–18:00)",
   github: "woo12341234",          // GitHub 아이디: 최근 레포/잔디가 자동으로 뜹니다
@@ -445,7 +446,7 @@ const BUILD = {
   },
   about(){
     const st=Object.entries(CONFIG.stack).map(([k,v])=>`<h3>${esc(k)}</h3><div class="tags">${v.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`).join("");
-    return `<p style="font-size:20px;font-weight:800;margin:0">${esc(CONFIG.name)}</p>
+    return `<p style="font-size:20px;font-weight:800;margin:0">${esc(CONFIG.name)} <span style="font-size:15px;font-weight:600;color:var(--sub)">${esc(CONFIG.nameEn||"")}</span></p>
       <p style="margin:2px 0 12px;color:var(--sub)">${esc(CONFIG.role)} · ${esc(CONFIG.company)}</p>
       <p>${esc(CONFIG.intro)}</p>${st}`;
   },
