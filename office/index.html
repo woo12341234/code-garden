@@ -350,8 +350,7 @@ const CONFIG = {
   role: "백엔드 개발자 · 1년차",
   company: "○○회사 (평일 09:00–18:00)",
   github: "woo12341234",          // GitHub 아이디: 최근 레포/잔디가 자동으로 뜹니다
-  email: "you@example.com",
-  blog: "https://your-blog.example.com",
+  email: "gusdn987586@gmail.com",
   workStart: 9, workEnd: 18,           // 이 시간 사이(평일)는 '근무 중' 모드
   intro: "낮에는 회사에서 일하고, 퇴근 후엔 노트북을 열어 만들고 싶은 걸 만듭니다. 대단한 건 아니어도 매일 조금씩 커밋하는 게 목표예요.",
   stack: {
@@ -387,7 +386,7 @@ const SECTIONS = [
   { id:"about",    title:"사원증 · 자기소개",            x:790, y:300 },
   { id:"routine",  title:"회사 모니터 · 하루 루틴",        x:452, y:212 },
   { id:"roadmap",  title:"포스트잇 · 올해 목표",          x:880, y:62 },
-  { id:"til",      title:"책 더미 · TIL / 블로그",        x:150, y:400 },
+  { id:"til",      title:"책 더미 · TIL",        x:150, y:400 },
   { id:"coffee",   title:"머그컵 · TMI",                 x:310, y:385 },
   { id:"contact",  title:"휴대폰 · 연락하기",             x:1068, y:368 },
 ];
@@ -462,8 +461,7 @@ const BUILD = {
     return `<p>코르크보드에 붙여둔 올해 목표. (${n}/${CONFIG.roadmap.length} 달성)</p><div class="todo">${CONFIG.roadmap.map(r=>`<label><input type="checkbox" ${r.done?"checked":""} disabled><span class="${r.done?"done":""}">${esc(r.text)}</span></label>`).join("")}</div>`;
   },
   til(){
-    return `<p>회사에서 부딪힌 문제, 퇴근 후 공부한 것을 기록합니다.</p>${CONFIG.til.map(t=>`<a class="card" href="${esc(t.link)}" target="_blank" rel="noopener"><div class="d mono">${esc(t.date)}</div><div class="t">${esc(t.title)}</div></a>`).join("")}
-      <p><a href="${esc(CONFIG.blog)}" target="_blank" rel="noopener">블로그 전체 보기 →</a></p>`;
+    return `<p>회사에서 부딪힌 문제, 퇴근 후 공부한 것을 기록합니다.</p>${CONFIG.til.map(t=>`<a class="card" href="${esc(t.link)}" target="_blank" rel="noopener"><div class="d mono">${esc(t.date)}</div><div class="t">${esc(t.title)}</div></a>`).join("")}`;
   },
   coffee(){
     return `<p style="font-size:28px;font-weight:800;margin:0">☕ ${CONFIG.coffee.count.toLocaleString()}잔</p><p style="color:var(--sub);margin-top:0">입사 후 마신 커피 (대략)</p>
@@ -472,8 +470,7 @@ const BUILD = {
   contact(){
     return `<p>사이드 프로젝트 같이 하실 분, 커피챗, 피드백 모두 환영합니다. 근무시간엔 답장이 늦을 수 있어요 🙏</p>
       <a class="card" href="mailto:${esc(CONFIG.email)}"><div class="t">✉️ Email</div><div class="d">${esc(CONFIG.email)}</div></a>
-      <a class="card" href="https://github.com/${esc(CONFIG.github)}" target="_blank" rel="noopener"><div class="t">🐙 GitHub</div><div class="d">github.com/${esc(CONFIG.github)}</div></a>
-      <a class="card" href="${esc(CONFIG.blog)}" target="_blank" rel="noopener"><div class="t">📝 Blog</div><div class="d">${esc(CONFIG.blog)}</div></a>`;
+      <a class="card" href="https://github.com/${esc(CONFIG.github)}" target="_blank" rel="noopener"><div class="t">🐙 GitHub</div><div class="d">github.com/${esc(CONFIG.github)}</div></a>`;
   },
 };
 
